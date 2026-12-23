@@ -27,22 +27,30 @@ const path = require('path')
 
 function process(req, accessToken, MainDB, $p, done) {
     $p.token = accessToken;
-    $p.sid = req.session.id;
+    done(null, $p);
+}
 
-    let now = Date.now();
+function saveLoginSession(req, user, next) {
+    const $p = Object.assign({}, user);
+    const now = Date.now();
+
     $p.sid = req.session.id;
     req.session.admin = GLOBAL.ADMIN.includes($p.id);
     req.session.authType = $p.authType;
+    req.session.profile = $p;
+
     MainDB.session.upsert([ '_id', req.session.id ]).set({
         'profile': $p,
         'createdAt': now
-    }).on();
-    MainDB.users.findOne([ '_id', $p.id ]).on(($body) => {
-        req.session.profile = $p;
-        MainDB.users.update([ '_id', $p.id ]).set([ 'lastLogin', now ]).on();
+    }).on(function(){
+        MainDB.users.findOne([ '_id', $p.id ]).on(function($body){
+            MainDB.users.update([ '_id', $p.id ]).set([ 'lastLogin', now ]).on();
+            req.session.save(function(err){
+                if(err) return next(err);
+                next();
+            });
+        });
     });
-
-    done(null, $p);
 }
 
 exports.run = (Server, page) => {
@@ -61,10 +69,18 @@ exports.run = (Server, page) => {
 		try {
 			let auth = require(path.resolve(__dirname, '..', 'auth', 'auth_' + i + '.js'))
 			Server.get('/login/' + auth.config.vendor, passport.authenticate(auth.config.vendor))
-			Server.get('/login/' + auth.config.vendor + '/callback', passport.authenticate(auth.config.vendor, {
-				successRedirect: '/',
-				failureRedirect: '/loginfail'
-			}))
+			Server.get('/login/' + auth.config.vendor + '/callback', (req, res, next) => {
+				passport.authenticate(auth.config.vendor, (err, user) => {
+					if(err || !user) return res.redirect('/loginfail');
+					req.logIn(user, (err) => {
+						if(err) return next(err);
+						saveLoginSession(req, user, (err) => {
+							if(err) return next(err);
+							res.redirect('/');
+						});
+					});
+				})(req, res, next);
+			})
 			passport.use(new auth.config.strategy(auth.strategyConfig, auth.strategy(process, MainDB /*, Ajae */)));
 			strategyList[auth.config.vendor] = {
 				vendor: auth.config.vendor,
