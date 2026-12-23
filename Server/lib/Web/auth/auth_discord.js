@@ -1,7 +1,7 @@
 const config = require('../../sub/auth.json');
 
 module.exports.config = {
-    strategy: require('passport-discord').Strategy,
+    strategy: require('discord-strategy').Strategy,
     color: '#7289DA',
     fontColor: '#FFFFFF',
     vendor: 'discord',
@@ -13,20 +13,19 @@ module.exports.strategyConfig = {
     clientSecret: config.discord.clientSecret,
     callbackURL: config.discord.callbackURL,
     passReqToCallback: true,
-    scope: "identify"
+    scope: ["identify"]
 }
 
 module.exports.strategy = (process, MainDB, Ajae) => {
     return (req, accessToken, refreshToken, profile, done) => {
         const $p = {};
-
-        // var fullname = profile.username+"#"+profile.discriminator;
+        const user = profile.profile || profile;
 
         $p.authType = "discord";
-        $p.id = $p.authType+"-"+profile.id;
-        $p.name = profile.username;
-        $p.title = profile.username;
-        $p.image = `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`;
+        $p.id = $p.authType+"-"+user.id;
+        $p.name = user.username;
+        $p.title = user.global_name || user.username;
+        $p.image = user.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png';
 
         process(req, accessToken, MainDB, $p, done);
     }

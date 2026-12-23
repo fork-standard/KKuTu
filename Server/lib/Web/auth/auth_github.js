@@ -1,7 +1,7 @@
 const config = require('../../sub/auth.json');
 
 module.exports.config = {
-    strategy: require('passport-github').Strategy,
+    strategy: require('passport-github2').Strategy,
     color: '#B6B9BD',
     fontColor: '#000000',
     vendor: 'github',
@@ -25,7 +25,7 @@ module.exports.strategy = (process, MainDB, Ajae) => {
         $p.id = $p.authType+"-"+profile.id;
         $p.name = profile.username;
         $p.title = profile.username;
-        $p.image = profile.avatar;
+        $p.image = profile.photos && profile.photos[0] ? profile.photos[0].value : undefined;
 
         process(req, accessToken, MainDB, $p, done);
     }
