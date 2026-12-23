@@ -12,6 +12,7 @@ module.exports.strategyConfig = {
     clientID: config.spotify.clientID,
     clientSecret: config.spotify.clientSecret,
     callbackURL: config.spotify.callbackURL,
+    scope: ['user-read-private', 'user-read-email'],
     passReqToCallback: true
 }
 
@@ -23,9 +24,9 @@ module.exports.strategy = (process, MainDB, Ajae) => {
 
         $p.authType = "spotify";
         $p.id = $p.authType+"-"+profile.id;
-        $p.name = profile.displayName;
-        $p.title = profile.displayName;
-        $p.image = profile._json.profile_image;
+        $p.name = profile.displayName || profile.username;
+        $p.title = profile.displayName || profile.username;
+        $p.image = profile.photos && profile.photos[0] ? profile.photos[0].value : undefined;
 
         process(req, accessToken, MainDB, $p, done);
     }

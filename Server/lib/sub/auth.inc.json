@@ -16,8 +16,8 @@
         "clientSecret": "",
         "callbackURL": "/login/google/callback"
     }, "twitter": {
-        "consumerKey": "",
-        "consumerSecret": "",
+        "clientID": "",
+        "clientSecret": "",
         "callbackURL": "/login/twitter/callback"
     }, "kakao": {
         "clientID": "",

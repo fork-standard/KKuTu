@@ -1,7 +1,7 @@
 const config = require('../../sub/auth.json');
 
 module.exports.config = {
-    strategy: require('passport-twitch').Strategy,
+    strategy: require('@hewmen/passport-twitch').Strategy,
     color: '#5C4EB0',
     fontColor: '#FFFFFF',
     vendor: 'twitch',
@@ -13,7 +13,7 @@ module.exports.strategyConfig = {
     clientSecret: config.twitch.clientSecret,
     callbackURL: config.twitch.callbackURL,
     passReqToCallback: true,
-    scope: "user_read"
+    scope: ["user:read:email"]
 }
 
 module.exports.strategy = (process, MainDB, Ajae) => {
@@ -24,9 +24,9 @@ module.exports.strategy = (process, MainDB, Ajae) => {
 
         $p.authType = "twitch";
         $p.id = $p.authType+"-"+profile.id;
-        $p.name = profile.username;
-        $p.title = profile.username;
-        $p.image = profile.avatar;
+        $p.name = profile.login || profile.username;
+        $p.title = profile.display_name || $p.name;
+        $p.image = profile.profile_image_url || profile.avatar || undefined;
 
         process(req, accessToken, MainDB, $p, done);
     }

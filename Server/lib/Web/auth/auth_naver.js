@@ -1,7 +1,7 @@
 const config = require('../../sub/auth.json');
 
 module.exports.config = {
-    strategy: require('passport-naver').Strategy,
+    strategy: require('passport-naver-v2').Strategy,
     color: '#1EC800',
     fontColor: '#FFFFFF',
     vendor: 'naver',
@@ -18,12 +18,14 @@ module.exports.strategyConfig = {
 module.exports.strategy = (process, MainDB, Ajae) => {
     return (req, accessToken, refreshToken, profile, done) => {
         const $p = {};
+        const nickname = profile.nickname || profile.name || profile.id;
+        const image = profile.profileImage || (profile._json && profile._json.response && profile._json.response.profile_image);
 
         $p.authType = "naver";
         $p.id = profile.id;
-        $p.name = profile.displayName;
-        $p.title = profile.displayName;
-        $p.image = profile._json.profile_image;
+        $p.name = nickname;
+        $p.title = nickname;
+        $p.image = image || undefined;
         
         /* 망할 셧다운제
         $p._age = profile._json.age.split('-').map(Number);

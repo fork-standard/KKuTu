@@ -12,7 +12,8 @@ module.exports.strategyConfig = {
     clientID: config.facebook.clientID, // 보안을 위해서입니다.
         clientSecret: config.facebook.clientSecret, // 이 방법을 사용하는 것을
         callbackURL: config.facebook.callbackURL, // 적극 권장합니다.
-        profileFields: ['id' ,'name' , 'gender', 'age_range', 'displayName'],
+        graphAPIVersion: 'v27.0',
+        profileFields: ['id', 'displayName', 'gender', 'age_range', 'photos'],
         passReqToCallback: true
 }
 
@@ -24,7 +25,7 @@ module.exports.strategy = (process, MainDB, Ajae) => {
         $p.id = profile.id;
         $p.name = profile.displayName;
         $p.title = profile.displayName;
-        $p.image = "https://graph.facebook.com/"+profile.id+"/picture";
+        $p.image = profile.photos && profile.photos[0] ? profile.photos[0].value : "https://graph.facebook.com/v27.0/"+profile.id+"/picture";
 
         /* 망할 셧다운제
         
