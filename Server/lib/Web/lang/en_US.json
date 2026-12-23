@@ -2,7 +2,7 @@
 	"__README__": "English table is not built yet due to the absence of my English skill. Please translate this if you are good at English.",
 
 	"GLOBAL": {
-		"GPL": "<div style='color: #666;'>Rule the words! KKuTu Online Copyright (C) {year} {author}({email addr.})<br>This program comes with ABSOLUTELY NO WARRANTY.<br>This is free software, and you are welcome to redistribute it under certain conditions.<br>For details, see the <a target='_blank' href='https://github.com/JJoriping/KKuTu'>repository</a> of this software</div>",
+		"GPL": "<div style='color: #666;'>Rule the words! KKuTu Online Copyright (C) {year} {author}({email addr.})<br>This program comes with ABSOLUTELY NO WARRANTY.<br>This is free software, and you are welcome to redistribute it under certain conditions.<br>For details, see the <a target='_blank' href='https://github.com/JJoriping/KKuTu' style='text-decoration: underline; padding: 0px;'>repository</a> of this software</div>",
 
 		"HOME":		"FA{home}",
 		"GAMES":	"게임",
