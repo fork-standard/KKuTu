@@ -108,15 +108,6 @@ var L;
 			$(".expl-active").css({ 'left': Math.min(e.clientX + 5, size[0] - explSize[0] - 12), 'top': Math.min(e.clientY + 23, size[1] - explSize[1] - 12) });
 		}).trigger('resize');
 		
-		$("#quick-search-btn").on('click', function(e){
-			var v;
-			
-			if($("#quick-search-btn").hasClass("searching")) return;
-			if(v = $(".autocomp-select").html()) $("#quick-search-tf").val(v);
-			$("#quick-search-btn").addClass("searching").html($("<i>").addClass("fa fa-spin fa-spinner"));
-			location.href = "http://jjo.kr?q=" + encodeURI($("#quick-search-tf").val());
-		}).hotkey($("#quick-search-tf"), 13);
-	
 	// 계정
 		if($.cookie('lc') == "") $.cookie('lc', "ko_KR");
 		
@@ -137,7 +128,6 @@ var L;
 		/*if($.cookie('forlogout')){
 			requestLogout();
 		}*/
-		global.watchInput($("#quick-search-tf"));
 		(global.expl = function($mother){
 			var $q = $mother ? $mother.find(".expl") : $(".expl");
 			
@@ -167,73 +157,6 @@ var L;
 		//볕뉘 수정 구문 삭제(161~167, facebook js SDK 대응코드 삭제)
 		location.href = "/logout";
 	}
-	function onWatchInput($o, prev){
-		var cid = $o.attr('id');
-		var $ac = $("#ac-"+cid);
-		
-		if($o.val() != prev){
-			if(prev = $o.val()){
-				$.get("http://jjo.kr/search?q=" + encodeURI(prev), function(res){
-					var i, c = 0;
-					
-					$ac.empty();
-					global['wl-'+cid] = res.list.slice(0, 10);
-					global['wi-'+cid] = -1;
-					for(i in res.list){
-						if(c++ >= 10) break;
-						$ac.append($("<div>")
-							.attr('id', "aci-" + res.list[i]._id)
-							.addClass("autocomp-item ellipse")
-							.html(res.list[i].profile.name)
-							.on('click', function(e){
-								location.href = "http://jjo.kr/users/" + $(e.currentTarget).attr('id').slice(4);
-							})
-						);
-					}
-					if(c){
-						$ac.show();
-						$o.css('border-bottom-left-radius', 0);
-					}else{
-						$ac.hide();
-						$o.css('border-bottom-left-radius', "");
-					}
-				});
-			}else{
-				$ac.hide();
-				$o.css('border-bottom-left-radius', "");
-			}
-		}
-		_setTimeout(onWatchInput, 200, $o, prev);
-	}
-	global.watchInput = function($tf){
-		var cid = $tf.attr('id');
-		
-		$tf.after($("<div>")
-			.addClass("autocomp")
-			.attr('id', "ac-"+cid)
-			.css({
-				'margin-top': $tf.outerHeight(),
-				'width': $tf.outerWidth() - 6
-			})
-			.hide()
-		).on('keydown', function(e){
-			var dir = (e.keyCode == 38) ? -1 : (e.keyCode == 40) ? 1 : 0;
-			var list;
-			
-			if(!dir) return;
-			if(!(list = global['wl-'+cid])) return;
-			if(global['wi-'+cid] == -1) if(dir == -1) dir = 0;
-			
-			$(".autocomp-select").removeClass("autocomp-select");
-			global['wi-'+cid] += dir;
-			if(global['wi-'+cid] < 0) global['wi-'+cid] += list.length;
-			if(global['wi-'+cid] >= list.length) global['wi-'+cid] = 0;
-			
-			$("#aci-" + list[global['wi-'+cid]]._id).addClass("autocomp-select");
-			e.preventDefault();
-		});
-		return _setTimeout(onWatchInput, 200, $tf, $tf.val());
-	};
 	global.zeroPadding = function(num, len){ var s = num.toString(); return "000000000000000".slice(0, Math.max(0, len - s.length)) + s; };
 	global.onPopup = function(url){
 		location.href = url;
