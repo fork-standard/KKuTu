@@ -64,11 +64,8 @@ html
 			block Middle
 		div#Bottom
 			block Bottom
-			div.bottom-legal
-				if locals.as_pc
+			if locals.as_pc
+				div.bottom-legal
 					a(href='?')= L('AS_MOBILE')
-				br
-				a.bottom-contact(href='http://blog.jjo.kr/', target='_blank')= L('CREATOR')
-				a.bottom-contact(href='mailto:op@jjo.kr', target='_blank') Contact op@jjo.kr
 			div.bottom-legal!= L('GPL')
 			+separator(10)
