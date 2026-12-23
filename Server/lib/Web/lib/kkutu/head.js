@@ -50,6 +50,12 @@ var $rec;
 var mobile;
 
 var audioContext = window.hasOwnProperty("AudioContext") ? (new AudioContext()) : false;
+if(audioContext && audioContext.state === "suspended"){
+	var resumeAudioContext = function(){ audioContext.resume(); };
+	["pointerdown", "mousedown", "keydown", "touchstart"].forEach(function(ev){
+		window.addEventListener(ev, resumeAudioContext, { once: true, capture: true });
+	});
+}
 var _WebSocket = window['WebSocket'];
 var _setInterval = setInterval;
 var _setTimeout = setTimeout;
